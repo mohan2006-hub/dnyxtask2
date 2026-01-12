@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Weather App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white/30 backdrop-blur-lg border border-white/40 p-8 rounded-2xl shadow-xl w-96 text-center">
+    
+    <h1 class="text-2xl font-bold text-white mb-4">🌦️ Weather App</h1>
+
+    <input
+      id="cityInput"
+      type="text"
+      placeholder="Enter city name"
+      class="w-full p-2 rounded mb-3 outline-none"
+    />
+
+    <button
+      onclick="getWeather()"
+      class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700"
+    >
+      Get Weather
+    </button>
+
+    <p id="error" class="text-red-200 mt-3"></p>
+
+    <div id="result" class="mt-5 text-white hidden">
+      <h2 id="cityName" class="text-xl font-semibold"></h2>
+      <p id="temperature" class="text-lg"></p>
+      <p id="description"></p>
+      <p id="humidity"></p>
+
+      <button
+        onclick="toggleTemp()"
+        class="mt-3 bg-white/20 px-3 py-1 rounded"
+      >
+        Convert °C / °F
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const apiKey = "9ae3c6a2155da12ffc41a413ff64d148";
+    let isCelsius = true;
+    let tempCelsius = 0;
+
+    function getWeather() {
+      const city = document.getElementById("cityInput").value;
+      const result = document.getElementById("result");
+      const error = document.getElementById("error");
+
+      if (city === "") {
+        error.textContent = "Please enter a city name";
+        result.classList.add("hidden");
+        return;
+      }
+
+      error.textContent = "";
+
+      fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`
+      )
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("City not found");
+          }
+          return response.json();
+        })
+        .then((data) => {
+          tempCelsius = data.main.temp;
+
+          document.getElementById("cityName").textContent =
+            data.name + ", " + data.sys.country;
+
+          document.getElementById("temperature").textContent =
+            "Temperature: " + tempCelsius + " °C";
+
+          document.getElementById("description").textContent =
+            "Weather: " + data.weather[0].description;
+
+          document.getElementById("humidity").textContent =
+            "Humidity: " + data.main.humidity + "%";
+
+          result.classList.remove("hidden");
+          isCelsius = true;
+        })
+        .catch(() => {
+          error.textContent = "City not found!";
+          result.classList.add("hidden");
+        });
+    }
+
+    function toggleTemp() {
+      const tempElement = document.getElementById("temperature");
+
+      if (isCelsius) {
+        const fahrenheit = (tempCelsius * 9) / 5 + 32;
+        tempElement.textContent =
+          "Temperature: " + fahrenheit.toFixed(2) + " °F";
+      } else {
+        tempElement.textContent =
+          "Temperature: " + tempCelsius + " °C";
+      }
+
+      isCelsius = !isCelsius;
+    }
+  </script>
+
+</body>
+</html>
